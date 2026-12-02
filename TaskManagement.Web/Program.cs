@@ -1,19 +1,12 @@
-using Microsoft.EntityFrameworkCore;
-using TaskManagement.Core.Interfaces;
-using TaskManagement.Infrastructure.Data;
-using TaskManagement.Infrastructure.Repositories;
+using TaskManagement.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddOpenApi();
 
-// Configure EF Core with SQLite
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// Register Repository in DI container
-builder.Services.AddScoped<ITaskRepository, TaskRepository>();
+// Register Infrastructure layer (EF Core DbContext + Repository Pattern via DI)
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
@@ -27,10 +20,19 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();
 
+// Custom routes to handle all request scenarios
+app.MapControllerRoute(
+    name: "tasks-by-status",
+    pattern: "tasks/status/{isCompleted:bool?}",
+    defaults: new { controller = "Tasks", action = "Index" });
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Tasks}/{action=Index}/{id?}");
 
 app.MapControllers();
+
+// Fallback route for any unmatched URLs
+app.MapFallbackToController("Index", "Tasks");
 
 app.Run();
