@@ -1,0 +1,68 @@
+@model IEnumerable<TaskItem>
+@{
+    ViewData["Title"] = "Tasks";
+    bool? isCompleted = ViewBag.IsCompleted;
+    bool sortByDueDate = ViewBag.SortByDueDate ?? false;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Tasks</h2>
+    <a asp-action="Create" class="btn btn-primary">+ New Task</a>
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 mb-3 align-items-center">
+    <div class="col-auto">
+        <select name="isCompleted" class="form-select">
+            <option value="" selected="@(isCompleted is null)">All Statuses</option>
+            <option value="false" selected="@(isCompleted == false)">Pending</option>
+            <option value="true" selected="@(isCompleted == true)">Completed</option>
+        </select>
+    </div>
+    <div class="col-auto form-check ms-2">
+        <input type="checkbox" class="form-check-input" id="sortByDueDate" name="sortByDueDate" value="true" checked="@sortByDueDate" />
+        <label class="form-check-label" for="sortByDueDate">Sort by Due Date</label>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Apply</button>
+    </div>
+</form>
+
+<table class="table table-striped table-bordered bg-white">
+    <thead class="table-dark">
+        <tr>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th>Due Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Title</td>
+                <td>@item.Description</td>
+                <td>
+                    @if (item.IsCompleted)
+                    {
+                        <span class="badge bg-success">Completed</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    }
+                </td>
+                <td>@item.CreatedAt.ToString("yyyy-MM-dd")</td>
+                <td>@(item.DueDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white">Details</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
